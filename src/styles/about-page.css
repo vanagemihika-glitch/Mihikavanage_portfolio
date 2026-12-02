@@ -1,0 +1,371 @@
+/* =====================================================================
+   ABOUT PAGE — "Life beyond my artboard"
+   Pure black, off-white type, editorial asymmetric layout.
+   ===================================================================== */
+.ab {
+  --ab-fg: #f4f3ef;
+  --ab-dim: rgba(244, 243, 239, 0.6);
+  --ab-line: rgba(244, 243, 239, 0.16);
+  position: relative;
+  background: #000000;
+  color: var(--ab-fg);
+  overflow-x: clip;
+}
+.ab-label {
+  color: var(--ab-dim);
+}
+
+/* ——— shared link underline (same motion as the case-study back link) */
+.ab-back,
+.ab-link {
+  position: relative;
+  color: var(--ab-fg);
+}
+.ab-back::after,
+.ab-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.6s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.ab-back:hover::after,
+.ab-link:hover::after,
+.ab-back:focus-visible::after,
+.ab-link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* header clock hidden on the About page only (class set by AboutPage);
+   its grid slot is kept so the nav links stay centred */
+html.ab-no-clock .nav-meta,
+html.ab-no-clock .menu-foot {
+  visibility: hidden;
+}
+
+/* ——— HERO */
+.ab-hero {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  padding: clamp(96px, 14vh, 150px) var(--g) 7vh;
+}
+.ab-hero-top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: var(--g);
+  color: var(--ab-dim);
+}
+.ab-hero-top > :nth-child(2) {
+  text-align: center;
+}
+.ab-back {
+  justify-self: end;
+}
+.ab-hero-title {
+  align-self: end;
+  margin: 8vh 0 0;
+  font-size: clamp(40px, calc(10.6vw - 12px), 184px); /* 12px smaller than the original */
+  font-weight: 500;
+  line-height: 0.86;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+}
+.ab-hero-line {
+  display: block;
+  white-space: nowrap;
+}
+.ab-hero-line + .ab-hero-line {
+  padding-left: 14vw;
+}
+.ab-hero-foot {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--g);
+  align-items: end;
+  margin-top: 4.5vh; /* was 7vh: paragraph sits a little closer to the heading */
+}
+/* scroll cue: its own row under the paragraph, centred on the page */
+.ab-hero-cue {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  justify-self: center;
+  margin-top: clamp(16px, 3vh, 36px);
+  color: var(--ab-dim);
+}
+.ab-hero-lead {
+  grid-column: 8 / 13;
+  margin: 0;
+  max-width: 28em;
+  font-size: clamp(17px, 1.45vw, 24px);
+  line-height: 1.35;
+  letter-spacing: -0.012em;
+}
+
+/* ——— INTRO */
+.ab-intro {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--g);
+  padding: 20vh var(--g) 14vh;
+}
+.ab-intro .ab-label {
+  grid-column: 1 / 4;
+  padding-top: 0.9em;
+}
+.ab-intro-text {
+  grid-column: 4 / 12;
+  margin: 0;
+  font-size: clamp(24px, 2.7vw, 46px);
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+}
+
+/* ——— STORY */
+.ab-story {
+  padding: 14vh var(--g) 12vh;
+}
+.ab-story-head {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--ab-line);
+  color: var(--ab-dim);
+}
+.ab-ch {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--g);
+  margin-top: 20vh;
+}
+.ab-ch > * {
+  grid-row: 1;
+}
+
+/* photographs: never wider than the file itself, never cropped */
+.ab-photo {
+  width: 100%;
+  max-width: var(--max);
+  margin: 0;
+}
+.ab-photo-frame {
+  overflow: hidden;
+  background: #0d0d0d;
+}
+.ab-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ab-photo figcaption {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  color: var(--ab-dim);
+}
+
+.ab-ch-text {
+  max-width: 30em;
+}
+.ab-ch-no {
+  display: block;
+  margin-bottom: 22px;
+  color: var(--ab-dim);
+}
+.ab-ch-title {
+  margin: 0 0 24px;
+  font-size: clamp(30px, 3.4vw, 60px);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+}
+.ab-ch-body {
+  margin: 0;
+  font-size: clamp(15px, 1.15vw, 19px);
+  line-height: 1.55;
+  color: var(--ab-dim);
+}
+
+/* chapter 01 — small image right of centre-left, text low on the right */
+.ab-ch--dance {
+  align-items: end;
+}
+.ab-ch--dance .ab-photo {
+  grid-column: 2 / 7;
+  justify-self: end;
+}
+.ab-ch--dance .ab-ch-text {
+  grid-column: 8 / 12;
+  padding-bottom: 6vh;
+}
+
+/* chapter 02 — the large portrait on the right, text on the left */
+.ab-ch--crown {
+  align-items: center;
+}
+.ab-ch--crown .ab-photo {
+  grid-column: 6 / 13;
+  justify-self: end;
+  max-width: min(var(--max), 560px);
+}
+.ab-ch--crown .ab-ch-text {
+  grid-column: 1 / 5;
+}
+
+/* interlude */
+.ab-interlude {
+  margin: 24vh 0 4vh;
+  text-align: center;
+}
+.ab-interlude-title {
+  margin: 0;
+  font-size: clamp(40px, 7.2vw, 130px);
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+.ab-interlude-cap {
+  margin: 4vh 0 0;
+  color: var(--ab-dim);
+}
+
+/* chapters 03 + 04 — an offset pair */
+.ab-ch--pair {
+  align-items: start;
+}
+.ab-pair-a {
+  grid-column: 1 / 6;
+}
+.ab-pair-b {
+  grid-column: 8 / 12;
+  margin-top: 26vh;
+}
+.ab-pair-a .ab-ch-text,
+.ab-pair-b .ab-ch-text {
+  margin-top: 6vh;
+}
+
+/* ——— DESIGN JOURNEY */
+.ab-exp {
+  padding: 12.5vh var(--g) 16vh;
+}
+/* ——— OUTRO */
+.ab-outro {
+  padding: 10vh var(--g) 5vh;
+}
+.ab-outro-title {
+  margin: 0;
+  font-size: clamp(40px, 6vw, 108px);
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+.ab-outro-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 4vw;
+  margin-top: 8vh;
+  font-size: clamp(17px, 1.5vw, 24px);
+}
+.ab-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 16vh;
+  padding-top: 14px;
+  border-top: 1px solid var(--ab-line);
+  color: var(--ab-dim);
+}
+
+/* ——— tablet */
+@media (max-width: 900px) {
+  .ab-hero-cue {
+    grid-column: 1 / -1;
+    order: 2;
+  }
+  .ab-hero-lead {
+    grid-column: 1 / -1;
+  }
+  .ab-hero-line + .ab-hero-line {
+    padding-left: 8vw;
+  }
+  .ab-intro .ab-label,
+  .ab-intro-text {
+    grid-column: 1 / -1;
+  }
+  .ab-intro-text {
+    margin-top: 2vh;
+  }
+  /* chapters stack, images alternate sides for rhythm */
+  .ab-ch {
+    display: flex;
+    flex-direction: column;
+    gap: 5vh;
+    margin-top: 14vh;
+  }
+  .ab-ch .ab-photo {
+    width: min(78%, var(--max));
+  }
+  .ab-ch--dance .ab-photo,
+  .ab-pair-a .ab-photo {
+    align-self: flex-start;
+  }
+  .ab-ch--crown .ab-photo,
+  .ab-pair-b .ab-photo {
+    align-self: flex-end;
+  }
+  .ab-ch--crown .ab-photo {
+    order: -1;
+  }
+  .ab-ch--dance .ab-ch-text {
+    padding-bottom: 0;
+  }
+  .ab-pair-a,
+  .ab-pair-b {
+    display: flex;
+    flex-direction: column;
+  }
+  .ab-pair-b {
+    margin-top: 8vh;
+  }
+  .ab-pair-b .ab-ch-text {
+    align-self: flex-end;
+  }
+}
+
+/* ——— phone */
+@media (max-width: 767px) {
+  .ab-hero {
+    min-height: 0;
+  }
+  .ab-hero-title {
+    margin-top: 22vh;
+    font-size: calc(12.4vw - 12px);
+  }
+  .ab-hero-line + .ab-hero-line {
+    padding-left: 0;
+  }
+  .ab-hero-top {
+    grid-template-columns: 1fr auto;
+  }
+  .ab-intro {
+    padding-top: 14vh;
+  }
+  .ab-ch .ab-photo {
+    width: min(86%, var(--max));
+  }
+  .ab-foot {
+    flex-direction: column;
+    gap: 6px;
+  }
+}

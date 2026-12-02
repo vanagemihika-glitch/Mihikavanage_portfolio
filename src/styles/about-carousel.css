@@ -1,0 +1,270 @@
+/* =====================================================================
+   ABOUT CAROUSEL — "The rest of me" (src/components/AboutCarousel.jsx)
+   Everything is scoped under `.abc`; nothing here touches the rest of the site.
+   Cards are placed by `data-pos` (−2 … +2, offset from the active card) and
+   CSS transitions move them between places.
+   ===================================================================== */
+.abc {
+  /* active card height: whichever is smaller —
+     · what the screen height leaves once the heading row, gaps and caption are
+       allowed for (so the whole section fits in one screen), or
+     · what the width allows with all five cards spread between the arrows */
+  --abc-h: clamp(240px, min(100vh - 340px, 40vw - 120px), 620px);
+  --abc-w: calc(var(--abc-h) * 4 / 5); /* active card width */
+  --abc-ratio: 4 / 5; /* every card shares this frame */
+  --abc-dur: 0.9s; /* keep in step with DURATION in AboutCarousel.jsx */
+  --abc-ease: cubic-bezier(0.65, 0, 0.25, 1);
+  --abc-side-x: 74%; /* how far the side cards sit from the centre (of card width) */
+  --abc-far-x: 130%; /* …and the outermost cards */
+  --abc-out-x: 170%; /* off-stage, used only while the looping card hands over */
+  position: relative;
+  margin-top: clamp(20px, 3.5vh, 44px);
+}
+
+/* ——— stage: as tall as one card; cards stack in its centre */
+.abc-stage {
+  position: relative;
+  height: var(--abc-h);
+  perspective: 1600px;
+  touch-action: pan-y; /* vertical page scroll stays native; horizontal swipes are ours */
+  user-select: none;
+}
+
+.abc-card {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--abc-w);
+  aspect-ratio: var(--abc-ratio);
+  margin: 0 0 0 calc(var(--abc-w) / -2);
+  overflow: hidden;
+  background: transparent; /* no dark frame edge can show beside a photo */
+  transform-origin: 50% 50%;
+  transition:
+    transform var(--abc-dur) var(--abc-ease),
+    opacity var(--abc-dur) var(--abc-ease);
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+/* the photo's box: fills the frame… */
+.abc-photo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+/* …or, for a photo shown whole, only the photo's own area (its aspect ratio is
+   set inline from the file's size), as large as fits and centred — nothing
+   drawn around it, nothing cropped:
+   · wider than the frame → full width, centred vertically
+   · taller than the frame → full height, centred horizontally */
+.abc-photo.is-contain.is-wide {
+  inset: auto 0;
+  top: 50%;
+  width: 100%;
+  transform: translateY(-50%);
+}
+.abc-photo.is-contain.is-tall {
+  inset: 0 auto;
+  left: 50%;
+  height: 100%;
+  transform: translateX(-50%);
+}
+/* a photo shown whole is never overscanned */
+.abc-photo.is-contain img {
+  object-fit: contain;
+  transform: none;
+}
+.abc-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  pointer-events: none;
+  transform: scale(1.012); /* a hair of overscan: no sub-pixel seam at the box edges */
+}
+/* dark veil over the non-active cards — sized to the photo itself */
+.abc-shade {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0.5;
+  transition: opacity var(--abc-dur) var(--abc-ease);
+  pointer-events: none;
+}
+
+/* ——— positions */
+.abc-card[data-pos='0'] {
+  z-index: 3;
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+.abc-card[data-pos='0'] .abc-shade {
+  opacity: 0;
+}
+/* adjacent: smaller, solid photographs under a light veil (no see-through) */
+.abc-card[data-pos='-1'] {
+  z-index: 2;
+  opacity: 1;
+  transform: translate3d(calc(var(--abc-side-x) * -1), 0, -100px) rotateY(8deg) scale(0.78);
+}
+.abc-card[data-pos='1'] {
+  z-index: 2;
+  opacity: 1;
+  transform: translate3d(var(--abc-side-x), 0, -100px) rotateY(-8deg) scale(0.78);
+}
+.abc-card[data-pos='-1'] .abc-shade,
+.abc-card[data-pos='1'] .abc-shade {
+  opacity: 0.22;
+}
+/* outermost: smaller and a little darker, still solid */
+.abc-card[data-pos='-2'] {
+  z-index: 1;
+  opacity: 1;
+  transform: translate3d(calc(var(--abc-far-x) * -1), 0, -200px) rotateY(12deg) scale(0.6);
+}
+.abc-card[data-pos='2'] {
+  z-index: 1;
+  opacity: 1;
+  transform: translate3d(var(--abc-far-x), 0, -200px) rotateY(-12deg) scale(0.6);
+}
+.abc-card[data-pos='-2'] .abc-shade,
+.abc-card[data-pos='2'] .abc-shade {
+  opacity: 0.45;
+}
+/* off-stage hand-over spots for the looping card (never at rest here) */
+.abc-card[data-pos='-3'] {
+  z-index: 0;
+  opacity: 0;
+  transform: translate3d(calc(var(--abc-out-x) * -1), 0, -280px) rotateY(14deg) scale(0.48);
+}
+.abc-card[data-pos='3'] {
+  z-index: 0;
+  opacity: 0;
+  transform: translate3d(var(--abc-out-x), 0, -280px) rotateY(-14deg) scale(0.48);
+}
+.abc-card[data-pos='-3'] .abc-shade,
+.abc-card[data-pos='3'] .abc-shade {
+  opacity: 0.8;
+}
+
+/* ——— arrows: thin circles either side of the stage */
+.abc-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: clamp(44px, 3.6vw, 60px);
+  height: clamp(44px, 3.6vw, 60px);
+  margin-top: calc(clamp(44px, 3.6vw, 60px) / -2);
+  border: 1px solid rgba(244, 243, 239, 0.35);
+  border-radius: 50%;
+  background: transparent;
+  color: #f4f3ef;
+  cursor: pointer;
+  transition:
+    background-color 0.4s ease,
+    border-color 0.4s ease,
+    color 0.4s ease,
+    transform 0.4s ease;
+}
+.abc-arrow.is-prev {
+  left: var(--g, 4vw);
+}
+.abc-arrow.is-next {
+  right: var(--g, 4vw);
+}
+.abc-arrow svg {
+  width: 42%;
+  height: 42%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (hover: hover) {
+  .abc-arrow:hover {
+    background: #f4f3ef;
+    border-color: #f4f3ef;
+    color: #000;
+    transform: scale(1.06);
+  }
+}
+.abc-arrow:focus-visible {
+  outline: 1px solid #f4f3ef;
+  outline-offset: 4px;
+}
+.abc-arrow:active {
+  transform: scale(0.95);
+}
+
+/* ——— text under the stage: changes with the active card */
+.abc-text {
+  width: min(100%, 760px);
+  min-height: 7.5rem; /* reserves room so the page doesn't shift between captions */
+  margin: clamp(18px, 3vh, 36px) auto 0;
+  text-align: center;
+}
+.abc-text-in {
+  animation: abc-text-in 0.8s var(--abc-ease) 0.18s both;
+}
+.abc-heading {
+  margin: 0 0 clamp(8px, 1.4vh, 14px);
+  font-size: clamp(28px, 3vw, 52px);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+}
+.abc-body {
+  margin: 0;
+  font-size: clamp(15px, 1.15vw, 19px);
+  line-height: 1.55;
+  color: rgba(244, 243, 239, 0.6);
+}
+@keyframes abc-text-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ——— tablet / phone: larger share of the width, arrows below the cards' edges */
+@media (max-width: 600px) {
+  /* phone: a larger centre card; the outermost cards bleed off the screen edges */
+  .abc {
+    --abc-h: min(80vw, 100vh - 360px);
+    --abc-side-x: 62%;
+    --abc-far-x: 106%;
+  }
+  .abc-arrow {
+    top: auto;
+    bottom: -64px;
+    margin-top: 0;
+  }
+  .abc-arrow.is-prev {
+    left: calc(50% - 56px);
+  }
+  .abc-arrow.is-next {
+    right: calc(50% - 56px);
+  }
+  .abc-text {
+    margin-top: 96px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .abc-card,
+  .abc-shade {
+    transition-duration: 0.01s;
+  }
+  .abc-text-in {
+    animation: none;
+  }
+}
